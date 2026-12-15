@@ -60,6 +60,8 @@ def verify(work, engine, local, source):
         path.write_bytes(raw)
         archives.append(path)
     run(checker, "cargo", "run", "--quiet", "--", *map(str, archives))
+    # Keep the three interacting payloads for a joint input test.
+    clients = {"iron_chests": "iron-chests-horizon", "baggage": "baggage-horizon", "jei": "jei-horizon"}
     project = work / "project"
     for path in archives:
         print("Checking", path.name, flush=True)
@@ -79,7 +81,27 @@ def verify(work, engine, local, source):
         run(project, "cargo", "build", "--lib")
         run(project, "cargo", "test", "--lib", "--locked")
         run(project, "cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings")
-        shutil.rmtree(project)
+        alias = path.stem.removesuffix("_horizon")
+        if alias in clients:
+            # After the unmodified package passes, point the scratch manifests at
+            # one SDK path. Separate symlink paths can give Cargo distinct crate IDs.
+            manifest = project / "Cargo.toml"
+            manifest.write_text(manifest.read_text().replace('".horizon/sdk/api/', '"../api/'))
+            project.rename(work / alias)
+        else:
+            shutil.rmtree(project)
+
+    # Exercise all three clients in one registry.
+    (work / "Cargo.toml").write_text(
+        '[package]\nname = "test-containers"\nversion = "0.1.0"\nedition = "2024"\n'
+        '[dependencies]\n'
+        'horizon-mod-api = { path = "api/crates/horizon-mod-api", features = ["testing"] }\n'
+        + "".join(f'{name} = {{ package = "{package}", path = "{name}" }}\n'
+                  for name, package in clients.items())
+    )
+    (work / "src").mkdir()
+    shutil.copy(ROOT / "scripts/test_containers.rs", work / "src/main.rs")
+    run(work, "cargo", "run", "--quiet")
 
 
 if __name__ == "__main__":
