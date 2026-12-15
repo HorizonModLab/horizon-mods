@@ -1,0 +1,56 @@
+[
+  {
+    "repo": "baggage-horizon",
+    "tag": "v0.1.1",
+    "files": {
+      "Baggage-Horizon-0.1.1-Windows.zip": "7af57cb0cd763c7964095d9189cd58b08d59f6249c3ca962298624c1f3d017cc",
+      "baggage_horizon.hmod": "81b869f012ed1208c766babf642ce51703630965bf03e242ebef5406d5253cc3",
+      "SHA256SUMS": "d0798d18433245fa16cabbf12d4627725edd2a6e89ea2f3a917f20856d36a005"
+    }
+  },
+  {
+    "repo": "borya-horizon",
+    "tag": "v0.17.1",
+    "files": {
+      "Borya-Horizon-0.17.1-Windows.zip": "b4646d428e3771fc0ee5a213a30c5093f9d040076c07c5e954c5ea906a84837e",
+      "borya_world.hmod": "fbdcfab2eb84e926020bf4533bccca513298729f12fa768514cd7260769d859d",
+      "SHA256SUMS": "f66415c24b6e1a6d7cdeea5eff69699bc3f24620dc0a669433add37c4651a14d"
+    }
+  },
+  {
+    "repo": "cobble-horizon",
+    "tag": "v0.1.0",
+    "files": {
+      "Cobble-Horizon-0.1.0-Windows.zip": "463a0db5e8f6e085ddf20d4aa1aa40b943b92b6264a4bd81e6fa9a0f30caacea",
+      "cobble_horizon.hmod": "f118e46e7197e2dd529c946981498b72046855cb1f1e9f96ca90b2cf97e9df26",
+      "SHA256SUMS": "9fc26e982c29a7d085105b58c736006ef961c206b32eb93117333151444215e7"
+    }
+  },
+  {
+    "repo": "iron-chests-horizon",
+    "tag": "v0.4.1",
+    "files": {
+      "Iron-Chests-Horizon-0.4.1-Windows.zip": "e8d08fd60e9ef62484d9045795dd878b9d7193aa990c268da03003919644fd6e",
+      "iron_chests.hmod": "675b5c6b3ed29dd1035d44b6974fe6f99109c116ee6d061de394876aaf32314b",
+      "SHA256SUMS": "c84844d0ac616edc606429c242eadb3f53678c7e21a6e47f69c3e9c7d56bfee3"
+    }
+  },
+  {
+    "repo": "jei-horizon",
+    "tag": "v0.1.0",
+    "files": {
+      "JEI-Horizon-0.1.0-Windows.zip": "bc9c1f4c9a5a02e50d671ec08e5e8d7a037ebea60e7062f5c9291570daaec300",
+      "jei_horizon.hmod": "7521fab5de60e092981834601986d25962c4eef824609ee86dedaef23093090f",
+      "SHA256SUMS": "ba004667cb23cc6f3be24d7fa4fa6220735bd23adb9000bf2946d6bb12f112f1"
+    }
+  },
+  {
+    "repo": "twilight-horizon",
+    "tag": "v0.8.1",
+    "files": {
+      "SHA256SUMS": "7d5d67b462e168ab8fae9bda09bdef8a4ae0b3ef357842fdd7818eb27db2dd7e",
+      "Twilight-Horizon-0.8.1-Windows.zip": "6ca2bc853e3aca5d4e58131157109550475652e71c53305238e2eeff62a2f0ea",
+      "twilight_horizon.hmod": "e255a2bb6f29f08e50c379fa4080d3d71ffc23c615c47f22009d0573e9cab9b4"
+    }
+  }
+]

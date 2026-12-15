@@ -1,0 +1,16 @@
+name: Verify public releases
+on:
+  push:
+    branches: [main]
+    paths: [releases.json, scripts/check_downloads.py, .github/workflows/downloads.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_downloads.py
