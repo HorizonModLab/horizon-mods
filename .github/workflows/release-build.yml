@@ -8,6 +8,7 @@ on:
       - scripts/stable.py
       - scripts/check_downloads.py
       - scripts/test_releases.py
+      - scripts/test_containers.rs
       - scripts/verify_package.rs
       - .github/workflows/release-build.yml
   workflow_dispatch:
