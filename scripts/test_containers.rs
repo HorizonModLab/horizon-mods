@@ -2,7 +2,197 @@
 //! Use the exact release crates with the SDK test host. No game assets needed.
 use mod_api::{__private::game::ClientBackendMutRefOf, ItemStack, MenuClick, MenuRef};
 use mod_api::{ClientHost, ScreenView, prelude::*};
+struct Disk(Mutex<Vec<u8>>);
+impl ConfigFiles for Disk {
+    fn read(&self, p: &ConfigPath) -> Result<Vec<u8>, ErrFile> {
+        assert_eq!(p.as_str(), "favorites.txt");
+        Ok(self.0.lock().unwrap().clone())
+    }
+    fn write(&self, _: &ConfigPath, data: &[u8]) -> Result<(), ErrFile> {
+        *self.0.lock().unwrap() = data.to_vec();
+        Ok(())
+    }
+    fn list(
+        &self,
+        _: &ConfigPath,
+        _: Option<&str>,
+        _: u32,
+    ) -> Result<Vec<mod_api::ConfigEntry>, ErrFile> {
+        unreachable!()
+    }
+    fn stat(&self, _: &ConfigPath) -> Result<Option<mod_api::ConfigStat>, ErrFile> {
+        unreachable!()
+    }
+    fn delete(&self, _: &ConfigPath) -> Result<(), ErrFile> {
+        unreachable!()
+    }
+}
+static DISK: Disk = Disk(Mutex::new(Vec::new()));
+use mod_api::{
+    ConfigFileError as ErrFile, ConfigFiles, ConfigPath, DrawContext, Identifier, ItemKey,
+    PanelEvent, Recipe, Stack, Text,
+};
+use std::sync::{Arc, Mutex};
+impl ConfigHost for Client {
+    fn data_files(&self) -> &'static dyn ConfigFiles {
+        &DISK
+    }
+}
+impl ItemsHost for Client {
+    fn item_key(&self, _: &Identifier) -> Option<ItemKey> {
+        Some(self.source.item())
+    }
+}
+impl ItemsClientHost for Client {
+    fn hover_name(&self, _: &ItemStack) -> String {
+        "Stone".into()
+    }
+}
+impl KeysHost for Client {
+    fn item_keys(&self) -> Vec<ItemKey> {
+        vec![self.source.item(); 70]
+    }
+}
+impl RecipesHost for Client {
+    fn recipe_types(&self) -> Arc<[String]> {
+        vec!["minecraft:crafting".into()].into()
+    }
+    fn recipes_of_type(&self, kind: &str) -> Arc<[Recipe]> {
+        (1..=2)
+            .map(|i| {
+                let mut r = Recipe::new(
+                    &format!("test:craft_{i}"),
+                    kind,
+                    Arc::new(mod_api::serde_json::json!({})),
+                );
+                r.ingredients
+                    .push(mod_api::Ingredient::of(vec!["minecraft:stone".to_owned()]));
+                r.results
+                    .push(ItemStack::new(self.source.item(), i).unwrap());
+                r
+            })
+            .collect()
+    }
+}
+impl RecipesClientHost for Client {
+    fn panel_items(&mut self, _: &str, list: Vec<Stack>) {
+        self.list = list.len();
+    }
+    fn panel_search(&mut self, _: &str, _: &str) {}
+    fn panel_style(&mut self, _: &str, _: mod_api::PanelStyle) {}
+}
+#[derive(Default)]
+struct Canvas {
+    counts: Vec<u32>,
+    frame: Option<[f32; 4]>,
+}
+impl DrawContext for Canvas {
+    fn size(&self) -> [f32; 2] {
+        [400., 260.]
+    }
+    fn fill(&mut self, r: [f32; 4], _: u32) {
+        if r[2] > 200. && r[2] < 400. && r[3] > 140. && self.frame.is_none() {
+            self.frame = Some(r);
+        }
+    }
+    fn item(&mut self, _: ItemKey, _: [f32; 2], _: f32) -> bool {
+        true
+    }
+    fn text_width(&self, s: &str) -> f32 {
+        6. * s.chars().count() as f32
+    }
+    fn text(&mut self, _: &str, _: [f32; 2], _: u32, _: bool) {}
+    fn gui_draw_item_with(&mut self, s: &ItemStack, _: [f32; 2], _: Option<&str>) {
+        self.counts.push(s.count());
+    }
+    fn widget_button(
+        &mut self,
+        _: [f32; 4],
+        _: &Text,
+        _: bool,
+        _: bool,
+    ) -> Result<(), mod_api::TextFormError> {
+        Ok(())
+    }
+}
+fn modal(h: &mut Client) {
+    for name in [
+        None,
+        Some("minecraft:generic_9x3"),
+        Some("minecraft:crafting"),
+        Some("minecraft:furnace"),
+        Some("iron_chests:iron_chest"),
+        Some("baggage_horizon:cargo"),
+    ] {
+        h.screen = name;
+        let screen = |mouse| {
+            ScreenView::from(mod_api::__private::built::ScreenView {
+                id: "inventory",
+                menu: name,
+                title: None,
+                rect: [112., 47., 176., 166.],
+                slots: 63,
+                mouse,
+                partial_tick: 0.,
+            })
+        };
+        let mid = screen([200., 130.]);
+        let mut canvas = Canvas::default();
+        let mut c = false;
+        mod_api::dispatch_screen_render_pre(h, &mut canvas, &mid, &mut c);
+        assert!(!c);
+        mod_api::dispatch_client_tick_post(h);
+        assert_eq!(h.list, 66);
+        mod_api::dispatch_screen_mouse_scrolled_pre(h, &mid, [0., -1.], 0, &mut c);
+        assert!(!c);
+        mod_api::dispatch_screen_mouse_scrolled_pre(h, &screen([360., 100.]), [0., -1.], 0, &mut c);
+        assert!(c);
+        mod_api::dispatch_client_tick_post(h);
+        assert_eq!(h.list, 4);
+        mod_api::dispatch_panel_event(
+            h,
+            "jei_horizon",
+            &PanelEvent::Clicked {
+                index: 0,
+                right: false,
+            },
+        );
+        for count in [1, 2] {
+            c = false;
+            canvas.counts.clear();
+            mod_api::dispatch_screen_render_pre(h, &mut canvas, &mid, &mut c);
+            assert!(c);
+            assert_eq!(canvas.counts, [1, count]);
+            let [x, y, w, height] = canvas.frame.unwrap();
+            assert_eq!([x + w / 2., y + height / 2.], [200., 130.]);
+            c = false;
+            mod_api::dispatch_screen_mouse_button_pressed_pre(h, &mid, 0, 0, &mut c);
+            assert!(c);
+            c = false;
+            mod_api::dispatch_screen_mouse_button_released_pre(h, &mid, 0, 0, &mut c);
+            assert!(c);
+            c = false;
+            mod_api::dispatch_screen_mouse_scrolled_pre(h, &mid, [0., -1.], 0, &mut c);
+            assert!(c);
+            mod_api::dispatch_client_tick_post(h);
+        }
+        c = false;
+        mod_api::dispatch_screen_key_pressed_pre(h, &mid, "key.keyboard.escape", false, 0, &mut c);
+        assert!(c);
+        mod_api::dispatch_client_tick_post(h);
+        assert_eq!(h.list, 4);
+        c = false;
+        mod_api::dispatch_screen_render_pre(h, &mut canvas, &mid, &mut c);
+        assert!(!c);
+        mod_api::dispatch_screen_mouse_scrolled_pre(h, &screen([360., 100.]), [0., 1.], 0, &mut c);
+        mod_api::dispatch_client_tick_post(h);
+        assert_eq!(h.list, 66);
+        assert!(h.out.is_empty());
+    }
+    println!("Catalogue and centred recipe input passed on six screens");
+}
 struct Client {
+    list: usize,
     screen: Option<&'static str>,
     menu: Option<MenuRef>,
     slot: Option<usize>,
@@ -15,21 +205,21 @@ impl mod_api::Host for Client {
         Some(mod_api::__private::backend_ref(self))
     }
 }
-mod_api::impl_host_areas!(Client);
+mod_api::impl_host_areas!(Client, except(config, keys, items, recipes));
 impl ClientHost for Client {
     fn client_backend_mut(&mut self) -> Option<mod_api::ClientBackendMutRef<'_>> {
         Some(mod_api::ClientBackendMutRef::of(self))
     }
 }
-mod_api::impl_client_host_areas!(Client, except(menus, screens));
+mod_api::impl_client_host_areas!(Client, except(menus, screens, items, recipes));
 impl ScreensClientHost for Client {
     fn is_key_down(&self, _: &str) -> bool {
         false
     }
     fn current_screen(&self) -> Option<mod_api::ScreenIdentity> {
-        self.screen.map(|name| mod_api::ScreenIdentity {
+        Some(mod_api::ScreenIdentity {
             id: "inventory".into(),
-            menu: Some(name.into()),
+            menu: self.screen.map(String::from),
         })
     }
     fn mod_screen(&self) -> Option<&str> {
@@ -167,7 +357,11 @@ impl EntitiesBackend for Client {}
 impl FluidsEnergyBackend for Client {}
 impl ItemEntitiesBackend for Client {}
 impl ItemsBackend for Client {}
-impl KeysBackend for Client {}
+impl KeysBackend for Client {
+    fn item_key_id(&self, _: ItemKey) -> String {
+        "minecraft:stone".into()
+    }
+}
 impl LevelsBackend for Client {}
 impl LivingBackend for Client {}
 impl LivingClientBackend for Client {}
@@ -212,6 +406,7 @@ fn main() {
             ])
             .unwrap();
         let mut h = Client {
+            list: 0,
             screen: None,
             menu: None,
             slot: None,
@@ -269,6 +464,7 @@ fn main() {
                 }
             }
         }
+        modal(&mut h);
         gestures(&mut h, p);
         mod_api::dispatch_client_player_logging_out(&mut h, Some(7), Some(p.uuid()));
         println!("Joint registration, cargo layout and 32 unconsumed mouse events passed");

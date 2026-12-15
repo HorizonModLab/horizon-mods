@@ -10,20 +10,20 @@
   },
   {
     "repo": "baggage-horizon",
-    "tag": "v0.1.5",
+    "tag": "v0.2.0",
     "files": {
-      "Baggage-Horizon-0.1.5-Windows.zip": "49a14d376d7005a0fffa5cbf96160282c60f4493b14475856d2934640542231c",
-      "baggage_horizon.hmod": "e92020f13900d5dc845d03f628bd23156b26680019aa0fdfa1af8f7d76e8f5c9",
-      "SHA256SUMS": "3c799f08af050e5d84900d3f8ed78799470bdf3153f5bb9332d2c8d66124bc2d"
+      "Baggage-Horizon-0.2.0-Windows.zip": "164b4e437c0175ff63ffe849ac1beff64b1476c4472ff0867f04e23d2d6b00e7",
+      "baggage_horizon.hmod": "453941482798fc484f8f60723e4275de657b2878489d43937b59af41970a3c32",
+      "SHA256SUMS": "23e89d1b08cdf917a45dc977d0ffeb69e1a8afbb18245ca728af13bfc71f21a4"
     }
   },
   {
     "repo": "jei-horizon",
-    "tag": "v0.2.3",
+    "tag": "v0.3.0",
     "files": {
-      "JEI-Horizon-0.2.3-Windows.zip": "af7c71a917602773124f0c95103f2a00f37113d92d2d098c6fd2590f25c4d34f",
-      "jei_horizon.hmod": "011cdaeac17cba45bd91d24677970ee12e117cd750116a0d70ff9f96b3d33fb2",
-      "SHA256SUMS": "feced30244c0b8126281b5c26c3016dc4206bcaef4ed7e973f17cb9326a8bc68"
+      "JEI-Horizon-0.3.0-Windows.zip": "1821231b7894edf8733efbf0162ecea2ea90183c2fa2ab813e1e3b473fa97465",
+      "jei_horizon.hmod": "80a9054722559f7776424e1c00ca0ad47282bec21463402c87de27a87aeadb7c",
+      "SHA256SUMS": "56f76fc6b9a3f02d9c5bb0a6c3fe6aa8245195503f22861dcd8b9f9f31dea496"
     }
   },
   {
