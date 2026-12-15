@@ -1,47 +1,47 @@
 [
   {
     "repo": "iron-chests-horizon",
-    "tag": "v0.4.2",
+    "tag": "v0.4.3",
     "files": {
-      "Iron-Chests-Horizon-0.4.2-Windows.zip": "a77ed5528d366b7ba14ea0f27bb4699aa8269a8ed299bf13b58b71cdd47e2764",
-      "iron_chests.hmod": "2a1d5de1a94a378f6ed5e38c2c0b7259dd99b874ce2b313a68036cfe2687d397",
-      "SHA256SUMS": "853eeb8a8fa682ca649176331e85c333525ba51a7f9a256a921118fbea0e140c"
+      "Iron-Chests-Horizon-0.4.3-Windows.zip": "d7fab213d5d9fb78af992d47847520c0c7a2cb584d04faf9cfeeb239fc933ad5",
+      "iron_chests.hmod": "3c467887ba16059e14c298f5f493c92766608de7bc6a15e42815649dc8ea5099",
+      "SHA256SUMS": "295bba64d2cc9fb8fdf3b4926a233ef4d3b563e5802b607534ff6d84a1c31747"
     }
   },
   {
     "repo": "baggage-horizon",
-    "tag": "v0.1.2",
+    "tag": "v0.1.3",
     "files": {
-      "Baggage-Horizon-0.1.2-Windows.zip": "45d8148ee0fa3357f44061054d5e25efda5e5ca69744373cd3e67c49ee3e6a35",
-      "baggage_horizon.hmod": "b2ceddf5104c7fb1bf4e6353b40105b97483e366741e9bb21ed844755cbf5ffd",
-      "SHA256SUMS": "709f04ed4aafdc29a5ce9ba139b3a0bb0a68984d27fe76c0f87ee90829b8e434"
+      "Baggage-Horizon-0.1.3-Windows.zip": "08c3811ac45102f064a6354195e9b8f96bf66b0e3ee2a5d646e1ab861da3f7eb",
+      "baggage_horizon.hmod": "aae926366567279fb9fa454a84291655784c1a037a3fb991dbec0c2fc83d806e",
+      "SHA256SUMS": "8252fb34c7f134529609cc6635c9f787e25373464a69957d57494988d6a5bcad"
     }
   },
   {
     "repo": "jei-horizon",
-    "tag": "v0.2.0",
+    "tag": "v0.2.1",
     "files": {
-      "JEI-Horizon-0.2.0-Windows.zip": "615cbdb42bed9e16a4b8ffd2e0c02d1195cb61a4a87db401e73f9e3be2369b88",
-      "jei_horizon.hmod": "2343a8d66240b96e7bc7a88007227299c1a55f2bbb752ecef230cb33475be224",
-      "SHA256SUMS": "7f069e51863ae714e90554f7cdf48028bbc779ee5e364029896caf14329821c3"
+      "JEI-Horizon-0.2.1-Windows.zip": "e5ff58c641c34cd2d0e8253ed5692e71776313d68d7377b89ae267a7262a01a5",
+      "jei_horizon.hmod": "7b60f0f851e9a2ccf8a392cfadfcf7a09c0fe1f23ac226cad84c643587ac3ba3",
+      "SHA256SUMS": "0de11818130a9fa6bc530f56270e42901695877a34d4b440e53dc5656b42c24d"
     }
   },
   {
     "repo": "cobble-horizon",
-    "tag": "v0.1.0",
+    "tag": "v0.1.1",
     "files": {
-      "Cobble-Horizon-0.1.0-Windows.zip": "463a0db5e8f6e085ddf20d4aa1aa40b943b92b6264a4bd81e6fa9a0f30caacea",
-      "cobble_horizon.hmod": "f118e46e7197e2dd529c946981498b72046855cb1f1e9f96ca90b2cf97e9df26",
-      "SHA256SUMS": "9fc26e982c29a7d085105b58c736006ef961c206b32eb93117333151444215e7"
+      "Cobble-Horizon-0.1.1-Windows.zip": "1f9a7eb38db7eaf7f931488e70e8808ec049e2856558a848717fb9a32e675fde",
+      "cobble_horizon.hmod": "bacf4553dc85b53115a8b8cfe3d6228325c30588570a5c195915e78956431030",
+      "SHA256SUMS": "df363e9e94371db0725fdb52c12a0f9965d05621c94408a010cd0318ce40d200"
     }
   },
   {
     "repo": "twilight-horizon",
-    "tag": "v0.8.1",
+    "tag": "v0.8.2",
     "files": {
-      "Twilight-Horizon-0.8.1-Windows.zip": "6ca2bc853e3aca5d4e58131157109550475652e71c53305238e2eeff62a2f0ea",
-      "twilight_horizon.hmod": "e255a2bb6f29f08e50c379fa4080d3d71ffc23c615c47f22009d0573e9cab9b4",
-      "SHA256SUMS": "7d5d67b462e168ab8fae9bda09bdef8a4ae0b3ef357842fdd7818eb27db2dd7e"
+      "Twilight-Horizon-0.8.2-Windows.zip": "b951d061ee01e6b6a9969db8c5ac7e99012219bbc788d88d8b064caed198d61f",
+      "twilight_horizon.hmod": "5b10de3efa87fe6b3d532da1e671eea55b2eed8e1ae6fbac36272b259895fee6",
+      "SHA256SUMS": "f2612577bf8592e0836f162467ac7405c88abf4af1c9c0ee4d106675deacfba4"
     }
   }
 ]

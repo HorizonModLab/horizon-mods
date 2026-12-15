@@ -6,14 +6,13 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
-import tomllib
 from urllib.request import urlopen
 from zipfile import ZipFile
 
 from check_downloads import LIMIT, ROOT, public_records
-
-PIN = "f4216ecd81025f6749d16a7eeee58aed6bc058a5"
+from stable import PIN, check_archive, verify_api
 
 
 def run(cwd, *args):
@@ -32,13 +31,17 @@ def payload(record, local):
     if len(raw) > LIMIT or sha256(raw).hexdigest() != record["files"][name]:
         raise ValueError(f"{name} checksum mismatch")
     with ZipFile(BytesIO(raw)) as z:
-        manifest = tomllib.loads(z.read("horizon-mod.toml").decode())
-        if manifest["native"]["horizon"] != PIN or tag != "v" + manifest["version"]:
+        manifest = check_archive(z, name)
+        if tag != "v" + manifest["version"]:
             raise ValueError(f"{name} pin or version mismatch")
     return name, raw
 
 
-def verify(work, engine, local):
+def verify(work, engine, local, source):
+    verify_api(source)
+    api = work / "api"
+    with tarfile.open(source, "r:xz") as archive:
+        archive.extractall(api, filter="data")
     os.environ["CARGO_TARGET_DIR"] = str(work / "build")
     checker = work / "checker"
     checker.mkdir()
@@ -71,7 +74,7 @@ def verify(work, engine, local):
                 z.extract(info, project)
         sdk = project / ".horizon/sdk"
         sdk.mkdir(parents=True)
-        (sdk / "api").symlink_to(engine, target_is_directory=True)
+        (sdk / "api").symlink_to(api, target_is_directory=True)
         run(project, "cargo", "fmt", "--check")
         run(project, "cargo", "build", "--lib")
         run(project, "cargo", "test", "--lib", "--locked")
@@ -82,6 +85,7 @@ def verify(work, engine, local):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("horizon", type=Path)
+    parser.add_argument("--api-source", type=Path, required=True, help="official api-source.tar.xz")
     parser.add_argument("--local", action="store_true", help="use sibling builds with identical hashes")
     opts = parser.parse_args()
     engine = opts.horizon.resolve()
@@ -90,4 +94,4 @@ if __name__ == "__main__":
         raise SystemExit(f"Check out Horizon {PIN}")
     run(engine, "git", "diff", "--quiet", "HEAD", "--")
     with tempfile.TemporaryDirectory() as temp:
-        verify(Path(temp), engine, opts.local)
+        verify(Path(temp), engine, opts.local, opts.api_source)

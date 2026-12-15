@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $records = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot '../releases.json') | ConvertFrom-Json -AsHashtable
+$stable = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot '../stable.json') | ConvertFrom-Json -AsHashtable
+if ($stable.channel -cne 'Stable') { throw "Invalid channel" }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('horizon-' + [guid]::NewGuid().ToString('N'))
 $instance = Join-Path $work 'Тест Horizon'
 $mods = Join-Path $instance 'horizon-native-mods'
@@ -46,7 +48,7 @@ try {
             $pin = [regex]::Match($manifest, '(?m)^horizon\s*=\s*"([0-9a-f]{40})"').Groups[1].Value
             $uses = (Read-PackageText $archive 'uses.json') | ConvertFrom-Json -AsHashtable
             if ("$id.hmod" -cne $mod -or "v$version" -cne $tag -or $ids -contains $id) { throw "Wrong identity for $mod" }
-            if (!$pin -or $uses.made_for -cne $pin -or !$archive.GetEntry('src/lib.rs')) { throw "Invalid native payload $mod" }
+            if (!$pin -or $pin -cne $stable.native.horizon -or $uses.made_for -cne $pin -or !$archive.GetEntry('src/lib.rs')) { throw "Invalid native payload $mod" }
             $ids += $id
             Write-Output "Verified $id $version in a clean Windows instance folder"
         } finally { $archive.Dispose() }

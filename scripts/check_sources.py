@@ -7,6 +7,7 @@ import sys
 import tomllib
 
 from check_downloads import PUBLIC
+from stable import check_manifest
 
 PARENT = Path(__file__).resolve().parents[2]
 
@@ -49,6 +50,7 @@ def check(root):
             problems.append(f"missing: {name}")
     package = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["package"]
     mod = tomllib.loads((root / "horizon-mod.toml").read_text(encoding="utf-8"))
+    check_manifest(mod)
     if package["version"] != mod["version"]:
         problems.append("version mismatch")
     print(f"{root.name} {mod['version']} | {len(names)} files | {len(problems)} findings")

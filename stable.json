@@ -1,0 +1,12 @@
+{
+  "channel": "Stable",
+  "build": "nightly-2026-12-13-7ec3f5b",
+  "native": {
+    "game": "26.3",
+    "horizon": "7ec3f5b46c2cd06bff377e8080bffef3e7edff19",
+    "mixins": "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+  },
+  "api": "0.2",
+  "rust": "1.99.1",
+  "api_source_sha256": "8df4ab67df84006732fc49ef6de68fb02136a10ade4747e61c4202354237862a"
+}

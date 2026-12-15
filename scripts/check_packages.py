@@ -8,6 +8,7 @@ import subprocess
 import tomllib
 from zipfile import ZipFile
 
+from stable import check_archive
 from check_sources import PARENT, PROJECTS, LOCAL, SENSITIVE
 
 
@@ -57,7 +58,7 @@ def check_package(root, released=False):
             for path in ("assets", "data", "src"):
                 files.update(p.relative_to(root).as_posix() for p in (root/path).rglob("*") if p.is_file())
         assert files.issubset(inner.namelist())
-        assert json.loads(inner.read("uses.json"))["made_for"] == meta["native"]["horizon"]
+        assert check_archive(inner, mod.name) == meta
         for name in inner.namelist():
             if name == "uses.json":
                 continue

@@ -2,7 +2,7 @@ name: Verify public releases
 on:
   push:
     branches: [main]
-    paths: [releases.json, scripts/check_downloads.py, .github/workflows/downloads.yml]
+    paths: [releases.json, stable.json, scripts/stable.py, scripts/check_downloads.py, .github/workflows/downloads.yml]
   workflow_dispatch:
 permissions:
   contents: read

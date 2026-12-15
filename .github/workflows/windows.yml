@@ -2,7 +2,7 @@ name: Check Windows installation files
 on:
   push:
     branches: [main]
-    paths: [releases.json, scripts/check_windows.ps1, .github/workflows/windows.yml]
+    paths: [releases.json, stable.json, scripts/stable.py, scripts/check_windows.ps1, .github/workflows/windows.yml]
   workflow_dispatch:
 permissions:
   contents: read
