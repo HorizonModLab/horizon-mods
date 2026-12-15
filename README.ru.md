@@ -1,9 +1,9 @@
 # HorizonModLab · Моды для Horizon
 
-Коллекция экспериментальных модов на Rust для Horizon и Minecraft 26.3. Это независимые адаптации. [English](README.md)
+Коллекция экспериментальных модов на Rust для Horizon и Minecraft 26.3. Это независимые адаптации. [English](README.md) · [Контрольные суммы](releases.json)
 
 | Репозиторий | Выпуск | Что добавляет | Скачать |
-|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|
 | [Iron Chests Horizon](https://github.com/HorizonModLab/iron-chests-horizon) | [0.4.1](https://github.com/HorizonModLab/iron-chests-horizon/releases/tag/v0.4.1) | Вместительные сундуки, комплекты улучшений и специальные хранилища | [ZIP](https://github.com/HorizonModLab/iron-chests-horizon/releases/download/v0.4.1/Iron-Chests-Horizon-0.4.1-Windows.zip) · [.hmod](https://github.com/HorizonModLab/iron-chests-horizon/releases/download/v0.4.1/iron_chests.hmod) |
 | [Cobble Horizon](https://github.com/HorizonModLab/cobble-horizon) | [0.1.0](https://github.com/HorizonModLab/cobble-horizon/releases/tag/v0.1.0) | Пять уровней генераторов булыжника | [ZIP](https://github.com/HorizonModLab/cobble-horizon/releases/download/v0.1.0/Cobble-Horizon-0.1.0-Windows.zip) · [.hmod](https://github.com/HorizonModLab/cobble-horizon/releases/download/v0.1.0/cobble_horizon.hmod) |
 | [Baggage Horizon](https://github.com/HorizonModLab/baggage-horizon) | [0.1.1](https://github.com/HorizonModLab/baggage-horizon/releases/tag/v0.1.1) | Ходячий сундук, который следует за хозяином и собирает предметы | [ZIP](https://github.com/HorizonModLab/baggage-horizon/releases/download/v0.1.1/Baggage-Horizon-0.1.1-Windows.zip) · [.hmod](https://github.com/HorizonModLab/baggage-horizon/releases/download/v0.1.1/baggage_horizon.hmod) |
