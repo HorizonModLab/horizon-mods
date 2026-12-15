@@ -2,7 +2,6 @@
 import argparse
 from hashlib import sha256
 from io import BytesIO
-import json
 import os
 from pathlib import Path
 import shutil
@@ -12,7 +11,7 @@ import tomllib
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-from check_downloads import LIMIT, ROOT
+from check_downloads import LIMIT, ROOT, public_records
 
 PIN = "f4216ecd81025f6749d16a7eeee58aed6bc058a5"
 
@@ -50,7 +49,7 @@ def verify(work, engine, local):
     )
     (checker / "src").mkdir()
     shutil.copy(ROOT / "scripts/verify_package.rs", checker / "src/main.rs")
-    records = json.loads((ROOT / "releases.json").read_text())
+    records = public_records()
     archives = []
     for record in records:
         name, raw = payload(record, local)

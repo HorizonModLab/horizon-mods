@@ -47,9 +47,6 @@ try {
             $uses = (Read-PackageText $archive 'uses.json') | ConvertFrom-Json -AsHashtable
             if ("$id.hmod" -cne $mod -or "v$version" -cne $tag -or $ids -contains $id) { throw "Wrong identity for $mod" }
             if (!$pin -or $uses.made_for -cne $pin -or !$archive.GetEntry('src/lib.rs')) { throw "Invalid native payload $mod" }
-            if ($id -eq 'borya_world' -and (!$archive.GetEntry('src/lines.rs') -or !(Test-Path (Join-Path $unpacked 'BORYA-LICENSE.txt')))) {
-                throw 'Missing companion content or license'
-            }
             $ids += $id
             Write-Output "Verified $id $version in a clean Windows instance folder"
         } finally { $archive.Dispose() }

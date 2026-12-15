@@ -9,6 +9,14 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 16 * 1024 * 1024
+PUBLIC = {"iron-chests-horizon", "baggage-horizon", "cobble-horizon", "twilight-horizon", "jei-horizon"}
+
+
+def public_records():
+    records = json.loads((ROOT / "releases.json").read_text(encoding="utf-8"))
+    if len(records) != len(PUBLIC) or {r["repo"] for r in records} != PUBLIC:
+        raise ValueError("Check the list of public projects before downloading files")
+    return records
 
 
 def check(repo, tag, files):
@@ -36,5 +44,5 @@ def check(repo, tag, files):
 
 
 if __name__ == "__main__":
-    for record in json.loads((ROOT / "releases.json").read_text(encoding="utf-8")):
+    for record in public_records():
         check(**record)

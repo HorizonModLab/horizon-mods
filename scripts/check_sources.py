@@ -6,8 +6,11 @@ import subprocess
 import sys
 import tomllib
 
+from check_downloads import PUBLIC
+
 PARENT = Path(__file__).resolve().parents[2]
-PROJECTS = ("iron-chests", "cobble", "baggage", "jei", "twilight", "borya")
+
+PROJECTS = sorted(repo.removesuffix("-horizon") for repo in PUBLIC)
 SKIP = {"target", ".horizon", ".git", "__pycache__", "node_modules", ".venv"}
 PRIVATE = {".jar", ".zip", ".hmod", ".key", ".pem", ".p12", ".pyc", ".log", ".dll", ".so", ".exe"}
 # Report only the path and rule, never the matching text.
@@ -48,16 +51,6 @@ def check(root):
     mod = tomllib.loads((root / "horizon-mod.toml").read_text(encoding="utf-8"))
     if package["version"] != mod["version"]:
         problems.append("version mismatch")
-    if mod["id"] == "borya_world":
-        for name in ("README.md", "docs/WINDOWS.md"):
-            doc = (root / name).read_text(encoding="utf-8")
-            if not all(s in doc for s in ("Team Desiignerskii", "https://borya.world/")):
-                problems.append(f"missing original credits: {name}")
-        for name in names:
-            if name in {"src/lines.rs", "assets/borya_world/sounds.json"} or name.startswith(
-                ("assets/borya_world/textures/", "assets/borya_world/sounds/")
-            ):
-                problems.append(f"original asset in source tree for Git: {name}")
     print(f"{root.name} {mod['version']} | {len(names)} files | {len(problems)} findings")
     for item in sorted(problems):
         print(f"  {item}")

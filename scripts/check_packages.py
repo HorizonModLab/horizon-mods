@@ -1,4 +1,4 @@
-"""Check the exact artifacts in six local checkouts and generate SHA256SUMS."""
+"""Check the exact artifacts in public mod checkouts and generate SHA256SUMS."""
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import argparse
@@ -61,21 +61,7 @@ def check_package(root, released=False):
         for name in inner.namelist():
             if name == "uses.json":
                 continue
-            # The full release is hash-pinned above. Imported Borya resources
-            # are deliberately absent from the source repository.
-            if released and meta["id"] == "borya_world" and (
-                name in {"src/lines.rs", "assets/borya_world/sounds.json"} or
-                name.startswith(("assets/borya_world/textures/", "assets/borya_world/sounds/"))
-            ):
-                continue
             assert inner.read(name) == expected(name), name
-        if meta["id"] == "borya_world":
-            assert outer.read("BORYA-LICENSE.txt") == expected("docs/BORYA-LICENSE.txt")
-            assert b"https://borya.world/" in inner.read("README.md")
-            assert b"Team Desiignerskii" in outer.read("WINDOWS.md")
-            assert {"src/lines.rs", "assets/borya_world/sounds.json"}.issubset(inner.namelist())
-            assert sum(s.endswith(".png") for s in inner.namelist()) == 20
-            assert sum(s.endswith(".ogg") for s in inner.namelist()) == 14
         for key, source, target in (("iron_chests", "LICENSE", "GPL-3.0.txt"),
                                     ("cobble_horizon", "COPYING.LESSER", "LGPL-2.1.txt")):
             if key == meta["id"]:
