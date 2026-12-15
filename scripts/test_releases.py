@@ -79,8 +79,11 @@ def verify(work, engine, local, source):
         (sdk / "api").symlink_to(api, target_is_directory=True)
         run(project, "cargo", "fmt", "--check")
         run(project, "cargo", "build", "--lib")
-        run(project, "cargo", "test", "--lib", "--locked")
-        run(project, "cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings")
+        # Enable test helpers for these commands only. A packaged feature request
+        # makes Launcher 0.2.110 reject the mod before it reaches rustc.
+        test_features = ("--features", "horizon-mod-api/testing")
+        run(project, "cargo", "test", "--lib", "--locked", *test_features)
+        run(project, "cargo", "clippy", "--locked", "--all-targets", *test_features, "--", "-D", "warnings")
         alias = path.stem.removesuffix("_horizon")
         if alias in clients:
             # After the unmodified package passes, point the scratch manifests at

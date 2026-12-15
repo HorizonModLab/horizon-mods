@@ -7,7 +7,7 @@ import sys
 import tomllib
 
 from check_downloads import PUBLIC
-from stable import check_manifest
+from stable import check_cargo, check_manifest
 
 PARENT = Path(__file__).resolve().parents[2]
 
@@ -48,7 +48,9 @@ def check(root):
     for name in ("Cargo.toml", "horizon-mod.toml", ".gitignore", "README.md", "src/lib.rs"):
         if name not in names:
             problems.append(f"missing: {name}")
-    package = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["package"]
+    cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+    check_cargo(cargo, root.name)
+    package = cargo["package"]
     mod = tomllib.loads((root / "horizon-mod.toml").read_text(encoding="utf-8"))
     check_manifest(mod)
     if package["version"] != mod["version"]:

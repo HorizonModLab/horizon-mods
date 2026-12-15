@@ -22,9 +22,25 @@ def check_manifest(manifest):
             raise ValueError(f"{manifest['id']} needs {key} for Stable {PIN}")
 
 
+def check_cargo(cargo, name):
+    """Match Launcher 0.2.110's SDK option checks, including dev and target tables."""
+    sdk = {"horizon-mod-api", "horizon-mod-points", "horizon-internals"}
+    kinds = ("dependencies", "dev-dependencies", "build-dependencies",
+             "dev_dependencies", "build_dependencies")
+    if cargo.get("features"):
+        raise ValueError(f"E_NATIVE_FEATURES: {name} declares Cargo features")
+    for table in (cargo, *cargo.get("target", {}).values()):
+        for kind in kinds:
+            for alias, dep in table.get(kind, {}).items():
+                if isinstance(dep, dict) and dep.get("package", alias) in sdk:
+                    if dep.get("features") or dep.get("default-features") is False:
+                        raise ValueError(f"E_NATIVE_FEATURES: {name} requests SDK options in {kind}.{alias}")
+
+
 def check_archive(archive, name):
     manifest = tomllib.loads(archive.read("horizon-mod.toml").decode())
     check_manifest(manifest)
+    check_cargo(tomllib.loads(archive.read("Cargo.toml").decode()), name)
     uses = json.loads(archive.read("uses.json"))
     if (name != manifest["id"] + ".hmod" or uses["schema"] != 1
             or uses["made_for"] != PIN or not uses["entries"]):
@@ -44,6 +60,7 @@ if __name__ == "__main__":
     for project in args.projects:
         manifest = tomllib.loads((project / "horizon-mod.toml").read_text(encoding="utf-8"))
         check_manifest(manifest)
+        check_cargo(tomllib.loads((project / "Cargo.toml").read_text(encoding="utf-8")), project.name)
         sdk = project / ".horizon/sdk"
         index = json.loads((sdk / "sdk.json").read_bytes())
         if ((sdk / "build").read_text().strip() != PIN or index["build"]["commit"] != PIN
