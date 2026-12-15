@@ -3,6 +3,7 @@
 use mod_api::{__private::game::ClientBackendMutRefOf, ItemStack, MenuClick, MenuRef};
 use mod_api::{ClientHost, ScreenView, prelude::*};
 struct Client {
+    screen: Option<&'static str>,
     menu: Option<MenuRef>,
     slot: Option<usize>,
     carried: Option<ItemStack>,
@@ -26,13 +27,19 @@ impl ScreensClientHost for Client {
         false
     }
     fn current_screen(&self) -> Option<mod_api::ScreenIdentity> {
-        None
+        self.screen.map(|name| mod_api::ScreenIdentity {
+            id: "inventory".into(),
+            menu: Some(name.into()),
+        })
     }
     fn mod_screen(&self) -> Option<&str> {
         None
     }
 }
 impl MenusClientHost for Client {
+    fn local_player(&self) -> Option<mod_api::PlayerRef> {
+        None
+    }
     fn screen_menu(&self) -> Option<MenuRef> {
         self.menu
     }
@@ -85,6 +92,7 @@ fn gestures(h: &mut Client, p: mod_api::PlayerRef) {
             for stale in [false, true] {
                 n += 1;
                 h.menu = Some(mod_api::__private::game::menu_ref(p, 7, n));
+                h.screen = Some(name);
                 h.slot = src;
                 h.carried = None;
                 h.out.clear();
@@ -108,6 +116,11 @@ fn gestures(h: &mut Client, p: mod_api::PlayerRef) {
                     &mut c,
                 );
                 assert!(!c);
+                if src.is_none() {
+                    let mut button = None;
+                    mod_api::dispatch_screen_click(h, name, &[], [17., 30.], false, &mut button);
+                    assert_eq!(button, Some(1000));
+                }
                 h.slot = dst;
                 mod_api::dispatch_screen_mouse_button_released_pre(
                     h,
@@ -199,6 +212,7 @@ fn main() {
             ])
             .unwrap();
         let mut h = Client {
+            screen: None,
             menu: None,
             slot: None,
             source: ItemStack::of(host.item_key(&id).unwrap()),
@@ -206,6 +220,7 @@ fn main() {
             out: vec![],
         };
 
+        mod_api::dispatch_client_player_logging_in(&mut h, 7, p.uuid());
         let mut layout = None;
         mod_api::dispatch_menu_screen(
             &h,
@@ -221,6 +236,8 @@ fn main() {
             "iron_chests:quantum_chest",
             "minecraft:generic_9x3",
         ] {
+            h.screen = Some(menu);
+            mod_api::dispatch_client_tick_post(&mut h);
             let screen = ScreenView::from(mod_api::__private::built::ScreenView {
                 id: "inventory",
                 menu: Some(menu),
@@ -253,6 +270,7 @@ fn main() {
             }
         }
         gestures(&mut h, p);
+        mod_api::dispatch_client_player_logging_out(&mut h, Some(7), Some(p.uuid()));
         println!("Joint registration, cargo layout and 32 unconsumed mouse events passed");
     });
 }
